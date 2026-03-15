@@ -1,4 +1,3 @@
--- Add docker_username field to sandbox_settings
--- NOTE: This column is already included in 001_initial_schema.sql.
--- This migration is kept as a no-op for migration version ordering.
+-- docker_username column is included in 001_initial_schema.sql (sandbox_settings table).
+-- This migration is a no-op kept for version ordering consistency.
 SELECT 1;
