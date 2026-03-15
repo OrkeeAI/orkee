@@ -251,8 +251,8 @@ export function DependencyGraph({
         if (!cy.destroyed() && cy.elements && cy.layout) {
           cy.layout(layoutConfig).run();
         }
-      } catch (error) {
-        console.debug('[DependencyGraph] Layout error (instance may be unmounting):', error);
+      } catch {
+        // Silently ignore errors from destroyed instances
       }
     }
   }, [layoutConfig]);
@@ -263,8 +263,8 @@ export function DependencyGraph({
       if (cyRef.current) {
         try {
           cyRef.current.destroy();
-        } catch (error) {
-          console.debug('[DependencyGraph] Cleanup error (instance already destroyed):', error);
+        } catch {
+          // Silently ignore cleanup errors from already destroyed instances
         }
         cyRef.current = null;
       }

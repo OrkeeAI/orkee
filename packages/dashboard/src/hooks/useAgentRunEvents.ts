@@ -106,7 +106,6 @@ export function useAgentRunEvents(runId: string | null) {
         eventSource = new EventSource(url);
 
         eventSource.onopen = () => {
-          if (DEBUG) console.log('[AgentRunSSE] Connected');
           setConnectionMode('sse');
           retryCount = 0;
         };
@@ -114,7 +113,6 @@ export function useAgentRunEvents(runId: string | null) {
         eventSource.onmessage = (sseEvent) => {
           try {
             const event: RunEvent = JSON.parse(sseEvent.data);
-            if (DEBUG) console.log('[AgentRunSSE] Event:', event.type);
             appendEvent(event);
 
             // Update run state from lifecycle events
@@ -134,7 +132,6 @@ export function useAgentRunEvents(runId: string | null) {
           retryCount += 1;
 
           if (retryCount < MAX_RETRIES) {
-            if (DEBUG) console.log(`[AgentRunSSE] Retrying (${retryCount}/${MAX_RETRIES})...`);
             setConnectionMode('connecting');
 
             if (retryTimeout) clearTimeout(retryTimeout);
@@ -143,7 +140,6 @@ export function useAgentRunEvents(runId: string | null) {
               connectSSE();
             }, RETRY_DELAY);
           } else {
-            if (DEBUG) console.log('[AgentRunSSE] Falling back to polling');
             startPolling();
           }
         };

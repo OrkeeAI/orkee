@@ -1,8 +1,5 @@
 import { isTauriApp, platformFetch, getApiPort, getApiToken } from '@/lib/platform';
 
-console.log('[API] Module loaded - checking platform...');
-console.log('[API] isTauriApp():', isTauriApp());
-
 // Default API configuration
 const API_PORT = parseInt(import.meta.env.VITE_ORKEE_API_PORT || '4001');
 const DEFAULT_API_BASE_URL = import.meta.env.VITE_API_URL || `http://localhost:${API_PORT}`;
@@ -18,20 +15,14 @@ let cachedApiBaseUrl: string | null = null;
 export async function getApiBaseUrl(): Promise<string> {
   // Return cached value if available
   if (cachedApiBaseUrl) {
-    console.log(`[API] Using cached API URL: ${cachedApiBaseUrl}`);
     return cachedApiBaseUrl;
   }
-
-  console.log('[API] Determining API base URL...');
-  console.log('[API] isTauriApp():', isTauriApp());
 
   if (isTauriApp()) {
     try {
       // Get the dynamically assigned port from Tauri
-      console.log('[API] Fetching dynamic port from Tauri...');
       const port = await getApiPort();
       cachedApiBaseUrl = `http://localhost:${port}`;
-      console.log(`[API] ✓ Using dynamic Tauri API port: ${port} (URL: ${cachedApiBaseUrl})`);
       return cachedApiBaseUrl;
     } catch (error) {
       console.error('[API] ✗ Failed to get API port from Tauri:', error);
@@ -44,7 +35,6 @@ export async function getApiBaseUrl(): Promise<string> {
 
   // Web mode: use env var or default
   cachedApiBaseUrl = DEFAULT_API_BASE_URL;
-  console.log(`[API] Web mode - using port: ${API_PORT} (URL: ${cachedApiBaseUrl})`);
   return cachedApiBaseUrl;
 }
 

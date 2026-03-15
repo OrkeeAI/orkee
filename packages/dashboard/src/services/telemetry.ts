@@ -60,7 +60,6 @@ class TelemetryService {
     if (this.eventQueue.length > MAX_QUEUE_SIZE) {
       const dropped = this.eventQueue.length - MAX_QUEUE_SIZE;
       this.eventQueue.splice(0, dropped);
-      console.debug(`Telemetry queue full, dropped ${dropped} oldest event(s)`);
     }
   }
 
@@ -84,13 +83,13 @@ class TelemetryService {
               ...event,
               session_id: this.sessionId,
             }),
-          }).catch(err => {
-            console.debug('Failed to send telemetry event:', err);
+          }).catch(() => {
+            // Silently drop failed telemetry events
           })
         )
       );
-    } catch (error) {
-      console.debug('Failed to flush telemetry events:', error);
+    } catch {
+      // Silently drop failed telemetry flushes
     }
   }
 

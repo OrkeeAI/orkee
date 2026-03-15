@@ -13,10 +13,6 @@ export function useToast() {
   const [, setToasts] = useState<ToastProps[]>([]);
 
   const toast = useCallback((props: ToastProps) => {
-    // Simple implementation - in production, this would integrate with a toast library
-    // like sonner or react-hot-toast
-    console.log('[Toast]', props.title, props.description);
-    
     setToasts((prev) => [...prev, props]);
     
     // Auto-dismiss after 3 seconds

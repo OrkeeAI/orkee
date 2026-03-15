@@ -131,7 +131,6 @@ async function generateStructured<T>(
     let providerName: string;
 
     if (modelPreferences) {
-      console.log(`[AI Service] Using model preferences: ${modelPreferences.provider}/${modelPreferences.model}`);
       modelInstance = getModelInstance(modelPreferences.provider, modelPreferences.model);
       modelName = modelPreferences.model;
       providerName = modelPreferences.provider;
@@ -144,8 +143,6 @@ async function generateStructured<T>(
         },
       });
 
-      console.log(`[AI Service] Calling Anthropic API directly`);
-
       modelName = config.model || DEFAULT_MODEL;
       modelInstance = anthropic(modelName);
       providerName = detectProvider(modelName);
@@ -153,9 +150,6 @@ async function generateStructured<T>(
 
     const maxTokens = config.maxTokens || DEFAULT_MAX_TOKENS;
     const temperature = config.temperature ?? DEFAULT_TEMPERATURE;
-
-    console.log(`[AI Service] Generating with model: ${modelName}`);
-    console.log(`[AI Service] Max tokens: ${maxTokens}, Temperature: ${temperature}`);
 
     const result = await generateObject({
       model: modelInstance,
@@ -165,11 +159,6 @@ async function generateStructured<T>(
       maxTokens,
       temperature,
     });
-
-    console.log(`[AI Service] Generation complete`);
-    console.log(`[AI Service] Input tokens: ${result.usage.promptTokens}`);
-    console.log(`[AI Service] Output tokens: ${result.usage.completionTokens}`);
-    console.log(`[AI Service] Total tokens: ${result.usage.totalTokens}`);
 
     const usage = {
       inputTokens: result.usage.promptTokens,
@@ -262,7 +251,6 @@ async function generateStreamedStructured<T>(
     let providerName: string;
 
     if (modelPreferences) {
-      console.log(`[AI Service] Using model preferences (streaming): ${modelPreferences.provider}/${modelPreferences.model}`);
       modelInstance = getModelInstance(modelPreferences.provider, modelPreferences.model);
       modelName = modelPreferences.model;
       providerName = modelPreferences.provider;
@@ -275,8 +263,6 @@ async function generateStreamedStructured<T>(
         },
       });
 
-      console.log(`[AI Service] Calling Anthropic API directly (streaming)`);
-
       modelName = config.model || DEFAULT_MODEL;
       modelInstance = anthropic(modelName);
       providerName = detectProvider(modelName);
@@ -284,9 +270,6 @@ async function generateStreamedStructured<T>(
 
     const maxTokens = config.maxTokens || DEFAULT_MAX_TOKENS;
     const temperature = config.temperature ?? DEFAULT_TEMPERATURE;
-
-    console.log(`[AI Service] Generating with model: ${modelName} (streaming)`);
-    console.log(`[AI Service] Max tokens: ${maxTokens}, Temperature: ${temperature}`);
 
     const result = streamObject({
       model: modelInstance,
@@ -296,8 +279,6 @@ async function generateStreamedStructured<T>(
       maxTokens,
       temperature,
     });
-
-    console.log(`[AI Service] Stream started`);
 
     // Transform the result to match our interface with telemetry
     const usage = result.usage.then((usage) => ({

@@ -188,23 +188,17 @@ export class CloudService {
   }
 
   async syncAllProjects(options: SyncAllRequest = {}): Promise<SyncResult[]> {
-    console.log('[CLOUD_SERVICE] syncAllProjects called with options:', options);
-    
     const response = await apiRequest<ApiResponse<SyncResult[]>>('/api/cloud/projects/sync-all', {
       method: 'POST',
       body: JSON.stringify(options),
     });
-
-    console.log('[CLOUD_SERVICE] syncAllProjects response:', response);
 
     if (!response.success || !response.data?.success) {
       console.error('[CLOUD_SERVICE] syncAllProjects failed:', response.error || response.data?.error);
       throw new Error(response.error || response.data?.error || 'Failed to sync all projects');
     }
 
-    const results = response.data.data || [];
-    console.log('[CLOUD_SERVICE] syncAllProjects returning results:', results);
-    return results;
+    return response.data.data || [];
   }
 
   async syncProject(projectId: string, options: SyncProjectRequest = {}): Promise<SyncResult> {
@@ -257,49 +251,35 @@ export class CloudService {
 
       // Listen for postMessage from the popup
       const messageHandler = async (event: MessageEvent) => {
-        console.log('[CLOUD_SERVICE] Received postMessage from:', event.origin);
-        console.log('[CLOUD_SERVICE] Message data:', event.data);
-        
         // Accept messages from the popup (could be from cloud server domain)
-        if (!event.origin.startsWith('http://localhost:') && 
+        if (!event.origin.startsWith('http://localhost:') &&
             !event.origin.startsWith('http://127.0.0.1:')) {
-          console.log('[CLOUD_SERVICE] Ignoring message from untrusted origin');
           return;
         }
-        
+
         // Handle OAuth success with tokens
         if (event.data?.type === 'oauth-success') {
-          console.log('[CLOUD_SERVICE] OAuth success message received!');
-          console.log('[CLOUD_SERVICE] Has tokens:', {
-            hasAccessToken: !!event.data.accessToken,
-            hasRefreshToken: !!event.data.refreshToken,
-            state: event.data.state
-          });
-          
           if (handled) {
-            console.log('[CLOUD_SERVICE] Already handled, ignoring');
             return;
           }
           handled = true;
-          
+
           window.removeEventListener('message', messageHandler);
           clearInterval(pollTimer);
-          
+
           // Close popup if still open
           if (popup && !popup.closed) {
             popup.close();
           }
-          
+
           // If we have tokens, send them to the backend
           if (event.data.accessToken && event.data.refreshToken) {
-            console.log('[CLOUD_SERVICE] Storing tokens locally');
             // Store tokens locally for immediate use
             localStorage.setItem('orkee_access_token', event.data.accessToken);
             localStorage.setItem('orkee_refresh_token', event.data.refreshToken);
-            
+
             // Send tokens to backend via callback endpoint
             try {
-              console.log('[CLOUD_SERVICE] Sending tokens to backend...');
               // Create a mock OAuth callback to register tokens with backend
               const callbackResponse = await apiRequest<CloudAuthStatus>('/api/cloud/auth/callback', {
                 method: 'POST',
@@ -310,11 +290,8 @@ export class CloudService {
                   refresh_token: event.data.refreshToken
                 }),
               });
-              
-              console.log('[CLOUD_SERVICE] Backend response:', callbackResponse);
-              
+
               if (callbackResponse.success && callbackResponse.data) {
-                console.log('[CLOUD_SERVICE] Auth successful! User:', callbackResponse.data);
                 resolve(callbackResponse.data);
                 return;
               } else {
@@ -326,12 +303,10 @@ export class CloudService {
           } else {
             console.error('[CLOUD_SERVICE] Missing tokens in OAuth success message');
           }
-          
+
           // Fallback: refresh auth status
-          console.log('[CLOUD_SERVICE] Fallback: refreshing auth status...');
           try {
             const authStatus = await this.getAuthStatus();
-            console.log('[CLOUD_SERVICE] Fallback auth status:', authStatus);
             resolve(authStatus);
           } catch (error) {
             console.error('[CLOUD_SERVICE] Fallback failed:', error);

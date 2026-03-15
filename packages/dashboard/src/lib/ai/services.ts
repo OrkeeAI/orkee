@@ -117,9 +117,6 @@ export class AISpecService {
       return this.analyzePRDChunked(prdContent, modelPreferences);
     }
 
-    // Log size info for transparency
-    console.log(`Processing PRD: ~${sizeCheck.estimatedTokens} tokens`);
-
     const basePrompt = `You are an expert software architect analyzing a Product Requirements Document (PRD).
 
 Your task is to:
@@ -214,7 +211,6 @@ ${prdContent}`;
 
     // Split PRD into semantic chunks
     const chunks = chunkText(prdContent, chunkSize);
-    console.log(`Processing large PRD in ${chunks.length} chunks`);
 
     const basePrompt = `You are an expert software architect analyzing a section of a Product Requirements Document (PRD).
 
@@ -239,8 +235,6 @@ Guidelines:
 
     for (let i = 0; i < chunks.length; i++) {
       const chunkPrompt = createChunkPrompt(chunks[i], i, chunks.length, basePrompt);
-
-      console.log(`Processing chunk ${i + 1}/${chunks.length}...`);
 
       const chunkPromise = generateObject({
         model,

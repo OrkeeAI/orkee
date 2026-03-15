@@ -76,8 +76,7 @@ export function ContextBuilder({ projectId, onContextGenerated }: ContextBuilder
       }
 
       const data = await response.json();
-      console.log('Loaded files:', data.files?.length || 0, 'files');
-      
+
       // Build file tree from flat list
       const tree = buildFileTree(data.files || []);
       setFileTree(tree);

@@ -25,14 +25,11 @@ export function PreviewPanel({ projectId, projectName }: PreviewPanelProps) {
   // Poll for server status
   const checkServerStatus = useCallback(async () => {
     try {
-      console.log(`[PreviewPanel] Checking server status for project ${projectId}`);
       const instance = await previewService.getServerStatus(projectId);
-      console.log(`[PreviewPanel] Server status response:`, instance);
       setServerInstance(instance);
-      
+
       // Update activity if server is running
       if (instance?.status === 'running') {
-        console.log(`[PreviewPanel] Server is running, preview_url: ${instance.preview_url}`);
         previewService.updateServerActivity(projectId).catch(console.warn);
       }
     } catch (err) {
@@ -52,9 +49,6 @@ export function PreviewPanel({ projectId, projectName }: PreviewPanelProps) {
 
       const instance = await previewService.startServer(projectId, customPort);
       setServerInstance(instance);
-
-      // SSE will automatically notify us when the server reaches 'running' state
-      console.log(`[PreviewPanel] Server start initiated, waiting for SSE 'server_started' event`);
 
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to start server';
@@ -106,7 +100,6 @@ export function PreviewPanel({ projectId, projectName }: PreviewPanelProps) {
     const hasError = serverErrors.has(projectId);
 
     if (isActiveNow || hasError) {
-      console.log(`[PreviewPanel] SSE detected state change for project ${projectId}, refreshing status`);
       checkServerStatus();
     }
   }, [activeServers, serverErrors, projectId, checkServerStatus]);
@@ -125,14 +118,9 @@ export function PreviewPanel({ projectId, projectName }: PreviewPanelProps) {
   }, [serverInstance?.status, showTerminalModal, terminalAutoOpened]);
 
 
-  const isRunning = serverInstance?.status === 'running';
   const isStarting = serverInstance?.status === 'starting';
   const isStopping = serverInstance?.status === 'stopping';
   const hasError = serverInstance?.status === 'error' || !!error;
-
-  // Debug logging for state changes
-  console.log(`[PreviewPanel] Current state - serverInstance:`, serverInstance);
-  console.log(`[PreviewPanel] Computed states - isRunning: ${isRunning}, isStarting: ${isStarting}, isLoading: ${isLoading}`);
 
   return (
     <div className="space-y-4">

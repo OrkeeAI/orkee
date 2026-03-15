@@ -40,12 +40,10 @@ export function GlobalSyncStatus({ className, onSyncAll }: GlobalSyncStatusProps
   }
 
   const handleSyncAll = async () => {
-    console.log('[GlobalSyncStatus] handleSyncAll called');
     setIsSyncing(true);
     setSyncError(null);
-    
+
     try {
-      console.log('[GlobalSyncStatus] Calling cloudService.syncAllProjects...');
       const results = await cloudService.syncAllProjects();
       
       // Check for any failed syncs
@@ -220,7 +218,6 @@ export function GlobalSyncStatus({ className, onSyncAll }: GlobalSyncStatusProps
                 variant="outline"
                 onClick={() => {
                   // TODO: Implement pause sync functionality
-                  console.log('Pause sync - not yet implemented');
                 }}
               >
                 <Pause className="mr-2 h-4 w-4" />
@@ -236,7 +233,6 @@ export function GlobalSyncStatus({ className, onSyncAll }: GlobalSyncStatusProps
                     size="sm"
                     onClick={() => {
                       // TODO: Navigate to cloud settings
-                      console.log('Navigate to cloud settings');
                     }}
                   >
                     <Settings className="h-4 w-4" />

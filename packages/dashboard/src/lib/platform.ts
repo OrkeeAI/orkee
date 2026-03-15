@@ -9,13 +9,7 @@
  */
 export function isTauriApp(): boolean {
   // @ts-expect-error - __TAURI__ is injected by Tauri at runtime
-  const hasTauri = typeof window !== 'undefined' && window.__TAURI__ !== undefined;
-  console.log('[Platform] Detection:', {
-    hasWindow: typeof window !== 'undefined',
-    hasTauriGlobal: typeof window !== 'undefined' ? window.__TAURI__ !== undefined : false,
-    windowKeys: typeof window !== 'undefined' ? Object.keys(window).filter(k => k.includes('TAURI') || k.includes('tauri')) : []
-  });
-  return hasTauri;
+  return typeof window !== 'undefined' && window.__TAURI__ !== undefined;
 }
 
 /**
@@ -94,16 +88,13 @@ export const platformFeatures = {
  */
 export async function getApiPort(): Promise<number> {
   const isTauri = isTauriApp();
-  console.log('[Platform] isTauriApp:', isTauri);
 
   if (isTauri) {
     try {
-      console.log('[Platform] Invoking get_api_port command...');
       // Dynamically import Tauri modules only when needed
       const { invoke } = await import('@tauri-apps/api/core');
       // Query Tauri for the actual port the CLI server is using
       const port = await invoke<number>('get_api_port');
-      console.log('[Platform] Got dynamic API port from Tauri:', port);
       return port;
     } catch (error) {
       console.error('[Platform] Failed to get API port from Tauri:', error);
@@ -113,9 +104,7 @@ export async function getApiPort(): Promise<number> {
 
   // Web mode: use env var or default
   const envPort = import.meta.env.VITE_ORKEE_API_PORT;
-  const port = envPort ? parseInt(envPort) : 4001;
-  console.log('[Platform] Web mode - using port:', port);
-  return port;
+  return envPort ? parseInt(envPort) : 4001;
 }
 
 /**
@@ -125,16 +114,13 @@ export async function getApiPort(): Promise<number> {
  */
 export async function getApiToken(): Promise<string | null> {
   const isTauri = isTauriApp();
-  console.log('[Platform] getApiToken - isTauriApp:', isTauri);
 
   if (isTauri) {
     try {
-      console.log('[Platform] Invoking get_api_token command...');
       // Dynamically import Tauri modules only when needed
       const { invoke } = await import('@tauri-apps/api/core');
       // Query Tauri for the API token
       const token = await invoke<string>('get_api_token');
-      console.log('[Platform] Got API token from Tauri (length:', token.length, ')');
       return token;
     } catch (error) {
       console.error('[Platform] Failed to get API token from Tauri:', error);
@@ -146,12 +132,10 @@ export async function getApiToken(): Promise<string | null> {
   // Web mode: Check for token in environment variable first
   const envToken = import.meta.env.VITE_ORKEE_API_TOKEN;
   if (envToken) {
-    console.log('[Platform] Web mode - using token from VITE_ORKEE_API_TOKEN');
     return envToken;
   }
 
   // Fall back to no token (development mode with ORKEE_DEV_MODE=true on server)
-  console.log('[Platform] Web mode - no API token (dev mode assumed)');
   return null;
 }
 

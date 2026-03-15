@@ -63,7 +63,6 @@ export function OpenInEditorButton({
 
       if (result.success) {
         onSuccess?.();
-        console.log(`✅ ${result.message || 'Project opened in editor'}`);
       } else {
         const error = result.error || 'Failed to open project in editor';
         console.error(`❌ ${error}`);
