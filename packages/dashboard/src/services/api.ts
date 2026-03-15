@@ -43,11 +43,40 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
+// Cached CSRF token (fetched once, reused for all mutations)
+let cachedCsrfToken: string | null = null;
+
+async function fetchCsrfToken(): Promise<string | null> {
+  if (cachedCsrfToken) return cachedCsrfToken;
+  try {
+    const baseUrl = await getApiBaseUrl();
+    const apiToken = await getApiToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (apiToken) headers['X-API-Token'] = apiToken;
+    const response = await platformFetch(`${baseUrl}/api/csrf-token`, { method: 'GET', headers });
+    if (response.ok) {
+      const json = await response.json();
+      cachedCsrfToken = json.csrf_token ?? json.data?.csrf_token ?? null;
+      return cachedCsrfToken;
+    }
+  } catch {
+    // CSRF fetch failure is non-fatal for local development
+  }
+  return null;
+}
+
 export class ApiClient {
   private baseURL: Promise<string>;
 
   constructor(baseURL?: string) {
     this.baseURL = baseURL ? Promise.resolve(baseURL) : getApiBaseUrl();
+  }
+
+  private async addCsrfHeader(headers: Record<string, string>): Promise<void> {
+    const csrfToken = await fetchCsrfToken();
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
   }
 
   async get<T>(endpoint: string): Promise<ApiResponse<T>> {
@@ -98,6 +127,7 @@ export class ApiClient {
       if (token) {
         headers['X-API-Token'] = token;
       }
+      await this.addCsrfHeader(headers);
 
       const response = await platformFetch(`${baseUrl}${endpoint}`, {
         method: 'POST',
@@ -135,6 +165,7 @@ export class ApiClient {
       if (token) {
         headers['X-API-Token'] = token;
       }
+      await this.addCsrfHeader(headers);
 
       const response = await platformFetch(`${baseUrl}${endpoint}`, {
         method: 'PUT',
@@ -172,6 +203,7 @@ export class ApiClient {
       if (token) {
         headers['X-API-Token'] = token;
       }
+      await this.addCsrfHeader(headers);
 
       const response = await platformFetch(`${baseUrl}${endpoint}`, {
         method: 'DELETE',
@@ -220,6 +252,15 @@ export async function apiRequest<T>(
 
     if (accessToken) {
       headers['Authorization'] = `Bearer ${accessToken}`;
+    }
+
+    // Include CSRF token for state-changing requests
+    const method = (options.method || 'GET').toUpperCase();
+    if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
+      const csrfToken = await fetchCsrfToken();
+      if (csrfToken) {
+        headers['X-CSRF-Token'] = csrfToken;
+      }
     }
 
     const baseUrl = await getApiBaseUrl();
