@@ -1,8 +1,5 @@
 import { isTauriApp, platformFetch, getApiPort, getApiToken } from '@/lib/platform';
 
-console.log('[API] Module loaded - checking platform...');
-console.log('[API] isTauriApp():', isTauriApp());
-
 // Default API configuration
 const API_PORT = parseInt(import.meta.env.VITE_ORKEE_API_PORT || '4001');
 const DEFAULT_API_BASE_URL = import.meta.env.VITE_API_URL || `http://localhost:${API_PORT}`;
@@ -18,20 +15,14 @@ let cachedApiBaseUrl: string | null = null;
 export async function getApiBaseUrl(): Promise<string> {
   // Return cached value if available
   if (cachedApiBaseUrl) {
-    console.log(`[API] Using cached API URL: ${cachedApiBaseUrl}`);
     return cachedApiBaseUrl;
   }
-
-  console.log('[API] Determining API base URL...');
-  console.log('[API] isTauriApp():', isTauriApp());
 
   if (isTauriApp()) {
     try {
       // Get the dynamically assigned port from Tauri
-      console.log('[API] Fetching dynamic port from Tauri...');
       const port = await getApiPort();
       cachedApiBaseUrl = `http://localhost:${port}`;
-      console.log(`[API] ✓ Using dynamic Tauri API port: ${port} (URL: ${cachedApiBaseUrl})`);
       return cachedApiBaseUrl;
     } catch (error) {
       console.error('[API] ✗ Failed to get API port from Tauri:', error);
@@ -44,7 +35,6 @@ export async function getApiBaseUrl(): Promise<string> {
 
   // Web mode: use env var or default
   cachedApiBaseUrl = DEFAULT_API_BASE_URL;
-  console.log(`[API] Web mode - using port: ${API_PORT} (URL: ${cachedApiBaseUrl})`);
   return cachedApiBaseUrl;
 }
 
@@ -53,11 +43,40 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
+// Cached CSRF token (fetched once, reused for all mutations)
+let cachedCsrfToken: string | null = null;
+
+async function fetchCsrfToken(): Promise<string | null> {
+  if (cachedCsrfToken) return cachedCsrfToken;
+  try {
+    const baseUrl = await getApiBaseUrl();
+    const apiToken = await getApiToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (apiToken) headers['X-API-Token'] = apiToken;
+    const response = await platformFetch(`${baseUrl}/api/csrf-token`, { method: 'GET', headers });
+    if (response.ok) {
+      const json = await response.json();
+      cachedCsrfToken = json.csrf_token ?? json.data?.csrf_token ?? null;
+      return cachedCsrfToken;
+    }
+  } catch {
+    // CSRF fetch failure is non-fatal for local development
+  }
+  return null;
+}
+
 export class ApiClient {
   private baseURL: Promise<string>;
 
   constructor(baseURL?: string) {
     this.baseURL = baseURL ? Promise.resolve(baseURL) : getApiBaseUrl();
+  }
+
+  private async addCsrfHeader(headers: Record<string, string>): Promise<void> {
+    const csrfToken = await fetchCsrfToken();
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
   }
 
   async get<T>(endpoint: string): Promise<ApiResponse<T>> {
@@ -108,6 +127,7 @@ export class ApiClient {
       if (token) {
         headers['X-API-Token'] = token;
       }
+      await this.addCsrfHeader(headers);
 
       const response = await platformFetch(`${baseUrl}${endpoint}`, {
         method: 'POST',
@@ -145,6 +165,7 @@ export class ApiClient {
       if (token) {
         headers['X-API-Token'] = token;
       }
+      await this.addCsrfHeader(headers);
 
       const response = await platformFetch(`${baseUrl}${endpoint}`, {
         method: 'PUT',
@@ -182,6 +203,7 @@ export class ApiClient {
       if (token) {
         headers['X-API-Token'] = token;
       }
+      await this.addCsrfHeader(headers);
 
       const response = await platformFetch(`${baseUrl}${endpoint}`, {
         method: 'DELETE',
@@ -230,6 +252,15 @@ export async function apiRequest<T>(
 
     if (accessToken) {
       headers['Authorization'] = `Bearer ${accessToken}`;
+    }
+
+    // Include CSRF token for state-changing requests
+    const method = (options.method || 'GET').toUpperCase();
+    if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
+      const csrfToken = await fetchCsrfToken();
+      if (csrfToken) {
+        headers['X-CSRF-Token'] = csrfToken;
+      }
     }
 
     const baseUrl = await getApiBaseUrl();

@@ -50,11 +50,8 @@ export function ChatView({
   // Get available providers (matching ModelSelectionDialog pattern)
   const availableProviders = React.useMemo(() => {
     if (!currentUser) {
-      console.log('[ChatView] No currentUser data yet');
       return [];
     }
-
-    console.log('[ChatView] currentUser:', currentUser);
 
     const providers = [
       {
@@ -79,9 +76,7 @@ export function ChatView({
       },
     ];
 
-    const filtered = providers.filter((p) => p.hasKey);
-    console.log('[ChatView] availableProviders:', filtered);
-    return filtered;
+    return providers.filter((p) => p.hasKey);
   }, [currentUser]);
 
   // Get models for selected provider - Initialize with user's chat preferences
@@ -90,15 +85,11 @@ export function ChatView({
   const [inputValue, setInputValue] = React.useState('');
 
   const availableModels = React.useMemo(() => {
-    console.log('[ChatView] Computing availableModels:', { models, selectedProvider });
     if (!models || !selectedProvider) {
-      console.log('[ChatView] No models or provider:', { hasModels: !!models, selectedProvider });
       return [];
     }
 
-    const filtered = models.filter((model) => model.provider === selectedProvider);
-    console.log('[ChatView] Filtered models for provider:', { provider: selectedProvider, count: filtered.length, models: filtered });
-    return filtered;
+    return models.filter((model) => model.provider === selectedProvider);
   }, [models, selectedProvider]);
 
   const scrollToBottom = () => {
@@ -135,11 +126,6 @@ export function ChatView({
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (inputValue.trim() && !isSending) {
-      console.log('[ChatView.handleSubmit] Submitting message with:', {
-        provider: selectedProvider,
-        model: selectedModel,
-        text: inputValue.substring(0, 50) + '...'
-      });
       await onSendMessage(inputValue, selectedModel, selectedProvider);
       setInputValue('');
     }

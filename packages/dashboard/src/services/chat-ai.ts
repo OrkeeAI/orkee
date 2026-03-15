@@ -50,25 +50,20 @@ export async function streamChatResponse(
   projectId?: string | null
 ): Promise<void> {
   try {
-    console.log('streamChatResponse called with:', { selectedProvider, selectedModel });
-
     // Determine model to use: explicit selection > preferences > default
     let modelToUse;
     let providerName: 'anthropic' | 'openai' | 'google' | 'xai';
     let modelName: string;
 
     if (selectedProvider && selectedModel) {
-      console.log(`Using explicit selection: ${selectedProvider} with model: ${selectedModel}`);
       modelToUse = getModel(selectedProvider, selectedModel);
       providerName = selectedProvider;
       modelName = selectedModel;
     } else if (preferences) {
-      console.log(`Using model preferences: ${preferences.provider} with model: ${preferences.model}`);
       modelToUse = getModelInstance(preferences.provider, preferences.model);
       providerName = preferences.provider;
       modelName = preferences.model;
     } else {
-      console.log('No provider/model selected or preferences provided, using default model');
       const preferred = getPreferredModel();
       modelToUse = preferred.model;
       providerName = preferred.provider;
@@ -86,10 +81,6 @@ export async function streamChatResponse(
       role: 'user' as const,
       content: userMessage,
     });
-
-    console.log('[chat-ai.streamText] About to call streamText with model:', modelToUse);
-    console.log('[chat-ai.streamText] Model object type:', typeof modelToUse);
-    console.log('[chat-ai.streamText] Model object:', modelToUse);
 
     // Wrap streamText call with telemetry tracking
     const result = await trackAIOperationWithCost(
@@ -109,8 +100,6 @@ export async function streamChatResponse(
       })
     );
 
-    console.log('[chat-ai.streamText] streamText call completed, streaming response');
-
     const { textStream, finishReason, usage, onFinish } = result;
     let fullText = '';
 
@@ -120,14 +109,10 @@ export async function streamChatResponse(
       onChunk(chunk);
     }
 
-    console.log('[chat-ai.streamText] Stream consumption complete, awaiting finalization');
-
     // CRITICAL: Wait for all async properties and manually trigger onFinish
     // The telemetry wrapper replaces onFinish with a function that sends telemetry
     const finalReason = await finishReason;
     const finalUsage = await usage;
-
-    console.log('[chat-ai.streamText] Stream finalized:', { finalReason, finalUsage });
 
     // Manually call onFinish to trigger telemetry tracking
     if (onFinish) {

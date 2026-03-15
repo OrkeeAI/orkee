@@ -828,6 +828,9 @@ CREATE TABLE sandbox_settings (
     require_template_approval BOOLEAN DEFAULT FALSE,
     share_templates_globally BOOLEAN DEFAULT FALSE,
 
+    -- Docker Settings
+    docker_username TEXT,
+
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     updated_by TEXT,
 

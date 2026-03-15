@@ -820,7 +820,6 @@ class IdeateService {
     // Fetch API key from backend
     let apiKey: string;
     try {
-      console.log('[quickGenerateStreaming] Fetching API key from backend...');
       apiKey = await usersService.getAnthropicApiKey();
     } catch (error) {
       throw new Error(
@@ -840,10 +839,6 @@ class IdeateService {
       maxTokens: 64000,
       temperature: 0.7,
     });
-
-    console.log(`[quickGenerateStreaming] Generating PRD for session ${sessionId}`);
-    console.log(`[quickGenerateStreaming] Model: ${aiService.getModel()}`);
-    console.log(`[quickGenerateStreaming] Description: ${session.initial_description.substring(0, 100)}...`);
 
     // Generate complete PRD with streaming
     const streamResult = await aiService.generateCompletePRDStreaming(session.initial_description);
@@ -867,9 +862,6 @@ class IdeateService {
       usage: await streamResult.usage,
     };
 
-    console.log(`[quickGenerateStreaming] Generation complete`);
-    console.log(`[quickGenerateStreaming] Tokens: ${result.usage.totalTokens} (${result.usage.inputTokens} in, ${result.usage.outputTokens} out)`);
-
     // Transform structured data to markdown sections
     const sections: Record<string, string> = {
       overview: JSON.stringify(result.data.overview, null, 2),
@@ -884,7 +876,6 @@ class IdeateService {
 
     // Save sections to database (non-blocking error handling)
     try {
-      console.log('[quickGenerateStreaming] Saving sections to database...');
       await this.saveSections(sessionId, {
         overview: result.data.overview,
         ux: result.data.ux,
@@ -894,7 +885,6 @@ class IdeateService {
         risks: result.data.risks,
         research: result.data.research,
       });
-      console.log(`[quickGenerateStreaming] Sections saved to database`);
     } catch (saveError) {
       console.error('[quickGenerateStreaming] Failed to save sections:', saveError);
     }
@@ -904,12 +894,10 @@ class IdeateService {
 
     if (input?.templateId) {
       try {
-        console.log(`[quickGenerateStreaming] Fetching template ${input.templateId}`);
         const template = await templatesService.getById(input.templateId);
 
         // Apply template to format sections
         content = applyTemplateToSections(template.content, sections);
-        console.log(`[quickGenerateStreaming] Applied template "${template.name}" to sections`);
       } catch (error) {
         console.error('[quickGenerateStreaming] Failed to apply template, using default formatting:', error);
         content = Object.entries(sections)
@@ -938,7 +926,6 @@ class IdeateService {
     // Fetch API key from backend
     let apiKey: string;
     try {
-      console.log('[quickGenerate] Fetching API key from backend...');
       apiKey = await usersService.getAnthropicApiKey();
     } catch (error) {
       throw new Error(
@@ -959,15 +946,8 @@ class IdeateService {
       temperature: 0.7,
     });
 
-    console.log(`[quickGenerate] Generating PRD for session ${sessionId}`);
-    console.log(`[quickGenerate] Model: ${aiService.getModel()}`);
-    console.log(`[quickGenerate] Description: ${session.initial_description.substring(0, 100)}...`);
-
     // Generate complete PRD
     const result = await aiService.generateCompletePRD(session.initial_description);
-
-    console.log(`[quickGenerate] Generation complete`);
-    console.log(`[quickGenerate] Tokens: ${result.usage.totalTokens} (${result.usage.inputTokens} in, ${result.usage.outputTokens} out)`);
 
     // Transform structured data to markdown sections
     const sections: Record<string, string> = {
@@ -983,7 +963,6 @@ class IdeateService {
 
     // Save sections to database (non-blocking error handling)
     try {
-      console.log('[quickGenerate] Saving sections to database...');
       await this.saveSections(sessionId, {
         overview: result.data.overview,
         ux: result.data.ux,
@@ -993,7 +972,6 @@ class IdeateService {
         risks: result.data.risks,
         research: result.data.research,
       });
-      console.log(`[quickGenerate] Sections saved to database`);
     } catch (saveError) {
       console.error('[quickGenerate] Failed to save sections:', saveError);
     }
@@ -1044,10 +1022,6 @@ class IdeateService {
       console.warn('[saveSections] Some sections failed to save:', response.data.data.errors);
     }
 
-    console.log(`[saveSections] Successfully saved sections:`, response.data.data.saved);
-    if (templateId) {
-      console.log(`[saveSections] Template ID saved: ${templateId}`);
-    }
   }
 
   /**

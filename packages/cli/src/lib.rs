@@ -6,7 +6,7 @@ use tower_http::{
     cors::{AllowHeaders, AllowOrigin, CorsLayer},
     trace::TraceLayer,
 };
-use tracing::{error, info};
+use tracing::{error, info, warn};
 
 pub mod api;
 pub mod auth;
@@ -357,6 +357,18 @@ async fn create_application_router(
     config: Config,
     dashboard_path: Option<std::path::PathBuf>,
 ) -> Result<axum::Router, Box<dyn std::error::Error>> {
+    // Production safeguard: warn loudly if dev mode is active
+    if std::env::var("ORKEE_DEV_MODE")
+        .map(|v| v.to_lowercase() == "true")
+        .unwrap_or(false)
+    {
+        warn!("╔══════════════════════════════════════════════════════════════╗");
+        warn!("║  DEVELOPMENT MODE ACTIVE — AUTH BYPASS ENABLED              ║");
+        warn!("║  API token validation is DISABLED. Do NOT use in production.║");
+        warn!("║  Unset ORKEE_DEV_MODE or set to 'false' for production.     ║");
+        warn!("╚══════════════════════════════════════════════════════════════╝");
+    }
+
     // Create CORS layer with specific headers only
     let allowed_headers = AllowHeaders::list([
         header::CONTENT_TYPE,
@@ -392,7 +404,7 @@ async fn create_application_router(
 
     // Add CSRF protection middleware (runs just before handlers)
     app_builder = app_builder.layer(axum::middleware::from_fn(middleware::csrf::csrf_middleware));
-    info!("CSRF middleware enabled for password management endpoints");
+    info!("CSRF middleware enabled for all state-changing API endpoints");
 
     // Add CSRF layer as extension (available to all handlers and middleware)
     // Extensions must be added AFTER the middleware that uses them

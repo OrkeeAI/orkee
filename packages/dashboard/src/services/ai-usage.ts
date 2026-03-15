@@ -24,22 +24,9 @@ export interface AiUsageLog {
  *
  * @param log - AI usage log entry
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function logAiUsage(log: AiUsageLog): Promise<void> {
-  try {
-    console.log('[ai-usage] AI operation logged:', {
-      operation: log.operation,
-      model: `${log.provider}/${log.model}`,
-      tokens: `${log.inputTokens} in + ${log.outputTokens} out = ${log.totalTokens} total`,
-      cost: `$${log.estimatedCost.toFixed(4)}`,
-      duration: `${log.durationMs}ms`,
-      projectId: log.projectId,
-    });
-
-    // Future: Send to backend endpoint
-    // const { apiClient } = await import('./api');
-    // await apiClient.post('/api/ai-usage-logs', log);
-  } catch (error) {
-    // Non-blocking - don't throw errors for logging failures
-    console.warn('[ai-usage] Failed to log AI usage:', error);
-  }
+  // Future: Send to backend endpoint
+  // const { apiClient } = await import('./api');
+  // await apiClient.post('/api/ai-usage-logs', log);
 }

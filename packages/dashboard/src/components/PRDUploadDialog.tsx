@@ -89,8 +89,6 @@ export function PRDUploadDialog({ projectId, open, onOpenChange, onComplete = ()
 
       // TODO: Update analyze API to accept provider and model
       // For now, the backend will use environment variable or default
-      console.log(`Analyzing with ${provider}/${model}`);
-
       const result = await analyzePRDMutation.mutateAsync(tempPRD.id);
       setAnalysisResult(result);
       setActiveTab('analysis');

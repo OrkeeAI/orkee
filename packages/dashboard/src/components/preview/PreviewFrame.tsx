@@ -67,20 +67,17 @@ export function PreviewFrame({
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const handleIframeLoad = () => {
-    console.log(`[PreviewFrame] Iframe loaded successfully for ${url}`);
     setIsLoading(false);
     setHasError(false);
     setRetryCount(0);
   };
 
   const handleIframeError = () => {
-    console.log(`[PreviewFrame] Iframe error for ${url}, retry count: ${retryCount}`);
     setIsLoading(false);
     setHasError(true);
   };
 
   const handleRetry = () => {
-    console.log(`[PreviewFrame] Manual retry for ${url}`);
     setRetryCount(prev => prev + 1);
     setHasError(false);
     setIsLoading(true);
@@ -100,7 +97,6 @@ export function PreviewFrame({
     
     // Give Next.js server a moment to be fully ready
     const delayTimer = setTimeout(() => {
-      console.log(`[PreviewFrame] Setting delayed URL after initial delay: ${url}`);
       setDelayedUrl(url);
     }, 2000); // 2 second delay for initial load
 
@@ -113,7 +109,6 @@ export function PreviewFrame({
 
     const fallbackTimer = setTimeout(() => {
       if (isLoading) {
-        console.log(`[PreviewFrame] Fallback timeout - assuming iframe loaded successfully for ${url}`);
         setIsLoading(false);
         setHasError(false);
       }

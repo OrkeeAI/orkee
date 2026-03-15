@@ -278,9 +278,8 @@ export function GraphVisualization({
         if (!cy.destroyed() && cy.elements && cy.layout) {
           cy.layout(layoutConfig).run();
         }
-      } catch (error) {
+      } catch {
         // Silently ignore errors from destroyed instances
-        console.debug('[GraphVisualization] Layout error (instance may be unmounting):', error);
       }
     }
   }, [layoutConfig, cyRef]);
@@ -296,7 +295,6 @@ export function GraphVisualization({
           const errorMessage = error instanceof Error ? error.message : String(error);
           if (errorMessage.includes('already destroyed')) {
             // Expected error for already destroyed instance
-            console.debug('[GraphVisualization] Cleanup error (instance already destroyed):', error);
             cyRef.current = null;
           } else {
             // Unexpected error - log and don't null the ref

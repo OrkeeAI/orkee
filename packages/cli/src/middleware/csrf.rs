@@ -142,10 +142,33 @@ impl CsrfLayer {
             return false;
         }
 
-        // Protect security endpoints (password management)
-        path.contains("/security/set-password")
-            || path.contains("/security/change-password")
-            || path.contains("/security/remove-password")
+        // Paths excluded from CSRF protection:
+        // - AI proxy: forwarded to external providers, uses its own auth
+        // - SSE/preview events: long-lived connections
+        // - OAuth callbacks: redirected from external providers, can't carry CSRF token
+        // - Auth endpoints: login flows that can't carry CSRF token yet
+        // - Health/status: read-only endpoints
+        // - CSRF token endpoint itself
+        // - Telemetry tracking: fire-and-forget analytics events
+        let excluded_prefixes = [
+            "/api/ai/",
+            "/api/preview/events",
+            "/api/cloud/auth/callback",
+            "/api/auth/",
+            "/api/health",
+            "/api/status",
+            "/api/csrf-token",
+            "/api/telemetry/track",
+        ];
+
+        for prefix in &excluded_prefixes {
+            if path.starts_with(prefix) {
+                return false;
+            }
+        }
+
+        // All other state-changing requests require CSRF protection
+        true
     }
 }
 
@@ -267,14 +290,46 @@ mod tests {
     }
 
     #[test]
-    fn test_does_not_require_csrf_for_non_security_endpoints() {
-        assert!(!CsrfLayer::requires_csrf_protection(
+    fn test_requires_csrf_for_state_changing_api_endpoints() {
+        assert!(CsrfLayer::requires_csrf_protection(
             "/api/projects",
             &Method::POST
         ));
-        assert!(!CsrfLayer::requires_csrf_protection(
+        assert!(CsrfLayer::requires_csrf_protection(
+            "/api/settings/key/theme",
+            &Method::PUT
+        ));
+        assert!(CsrfLayer::requires_csrf_protection(
+            "/api/tags/123",
+            &Method::DELETE
+        ));
+        assert!(CsrfLayer::requires_csrf_protection(
             "/api/users/credentials",
             &Method::PUT
+        ));
+    }
+
+    #[test]
+    fn test_csrf_excluded_paths() {
+        // AI proxy excluded (uses its own auth)
+        assert!(!CsrfLayer::requires_csrf_protection(
+            "/api/ai/anthropic/messages",
+            &Method::POST
+        ));
+        // OAuth callback excluded (external redirect)
+        assert!(!CsrfLayer::requires_csrf_protection(
+            "/api/cloud/auth/callback",
+            &Method::POST
+        ));
+        // Auth endpoints excluded (login flows)
+        assert!(!CsrfLayer::requires_csrf_protection(
+            "/api/auth/login",
+            &Method::POST
+        ));
+        // Telemetry tracking excluded (fire-and-forget)
+        assert!(!CsrfLayer::requires_csrf_protection(
+            "/api/telemetry/track",
+            &Method::POST
         ));
     }
 

@@ -643,8 +643,6 @@ Generate markdown content that follows the template structure exactly, replacing
     const finalReason = await result.finishReason;
     const finalUsage = await result.usage;
 
-    console.log('[regenerateWithTemplateStream] Stream finalized:', { finalReason, finalUsage });
-
     // Manually trigger onFinish for telemetry
     if (result.onFinish) {
       await result.onFinish({

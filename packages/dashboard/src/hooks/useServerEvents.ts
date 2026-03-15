@@ -5,9 +5,6 @@ import { useState, useEffect } from 'react';
 import { getApiBaseUrl } from '@/services/api';
 import { getApiToken } from '@/lib/platform';
 
-// Enable debug logging only in development
-const DEBUG = import.meta.env.DEV;
-
 interface ServerEvent {
   type: 'server_started' | 'server_stopped' | 'server_error' | 'initial_state';
   project_id?: string;
@@ -153,7 +150,6 @@ export function useServerEvents() {
         eventSource = new EventSource(url);
 
         eventSource.onopen = () => {
-          if (DEBUG) console.log('[SSE] Connection established');
           setConnectionMode('sse');
           retryCount = 0;
         };
@@ -161,7 +157,6 @@ export function useServerEvents() {
         eventSource.onmessage = (event) => {
           try {
             const serverEvent: ServerEvent = JSON.parse(event.data);
-            if (DEBUG) console.log('[SSE] Received event:', serverEvent);
 
             switch (serverEvent.type) {
               case 'initial_state':
@@ -229,7 +224,6 @@ export function useServerEvents() {
           retryCount += 1;
 
           if (retryCount < MAX_RETRIES) {
-            if (DEBUG) console.log(`[SSE] Retrying connection (${retryCount}/${MAX_RETRIES})...`);
             setConnectionMode('connecting');
 
             // Clear any existing retry timeout to prevent duplicates
@@ -240,7 +234,6 @@ export function useServerEvents() {
               connectSSE();
             }, RETRY_DELAY);
           } else {
-            if (DEBUG) console.log('[SSE] Max retries reached, falling back to polling');
             startPolling();
           }
         };
@@ -251,7 +244,6 @@ export function useServerEvents() {
         retryCount += 1;
 
         if (retryCount < MAX_RETRIES) {
-          if (DEBUG) console.log(`[SSE] Retrying after creation failure (${retryCount}/${MAX_RETRIES})...`);
           setConnectionMode('connecting');
 
           // Clear any existing retry timeout to prevent duplicates
@@ -262,7 +254,6 @@ export function useServerEvents() {
             connectSSE();
           }, RETRY_DELAY);
         } else {
-          if (DEBUG) console.log('[SSE] Max retries reached after creation failures, falling back to polling');
           startPolling();
         }
       }

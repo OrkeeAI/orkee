@@ -85,7 +85,6 @@ export function CloudAuthButton({
           <DropdownMenuItem
             onClick={() => {
               // TODO: Navigate to cloud settings or dashboard
-              console.log('Navigate to cloud settings');
             }}
           >
             <Settings className="mr-2 h-4 w-4" />
@@ -94,7 +93,6 @@ export function CloudAuthButton({
           <DropdownMenuItem
             onClick={() => {
               // TODO: Navigate to profile settings
-              console.log('Navigate to profile');
             }}
           >
             <User className="mr-2 h-4 w-4" />

@@ -88,7 +88,6 @@ export function getModel(provider: 'openai' | 'anthropic' | 'google' | 'xai', mo
     const openai = getOpenAIProvider();
     const config = AI_CONFIG.providers.openai;
     const selectedModel = modelName || config.defaultModel;
-    console.log(`[providers] Creating OpenAI model instance:`, selectedModel);
     return openai(selectedModel);
   }
 
@@ -96,21 +95,18 @@ export function getModel(provider: 'openai' | 'anthropic' | 'google' | 'xai', mo
     const anthropic = getAnthropicProvider();
     const config = AI_CONFIG.providers.anthropic;
     const selectedModel = modelName || config.defaultModel;
-    console.log(`[providers] Creating Anthropic model instance:`, selectedModel);
     return anthropic(selectedModel);
   }
 
   if (provider === 'google') {
     const google = getGoogleProvider();
     const selectedModel = modelName || 'gemini-2.0-flash-exp';
-    console.log(`[providers] Creating Google model instance:`, selectedModel);
     return google(selectedModel);
   }
 
   if (provider === 'xai') {
     const xai = getXAIProvider();
     const selectedModel = modelName || 'grok-beta';
-    console.log(`[providers] Creating xAI model instance:`, selectedModel);
     return xai(selectedModel);
   }
 
