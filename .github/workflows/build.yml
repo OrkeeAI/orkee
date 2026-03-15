@@ -41,7 +41,6 @@ jobs:
         run: |
           cd packages/dashboard
           bun audit --level high
-        continue-on-error: true
 
   build:
     name: Build - ${{ matrix.platform.name }}
